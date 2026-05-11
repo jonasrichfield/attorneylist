@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immigration Legal Referral Directory</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 min-h-screen">
+
+    <div id="app"></div>
+
+    <script>
+        // State Management
+        let state = {
+            searchTerm: '',
+            filterType: 'All',
+            lang: 'en'
+        };
+
+        // Dictionary for i18n Translation
+        const dict = {
+            en: {
+                title: "Immigration Legal Referral Directory",
+                subtitle: "New Jersey specific database containing private attorneys, non-profit organizations, and referral services. Informational only; verify availability and fees before giving a referral.",
+                searchPlaceholder: "Search by name, location, or languages (e.g. 'Creole')...",
+                allCategories: "All Categories",
+                privateAttorneys: "Private Attorneys",
+                nonProfits: "Non-Profits",
+                referralServices: "Referral Services",
+                showing: "Showing",
+                results: "results",
+                result: "result",
+                copy: "Copy",
+                email: "Email",
+                website: "Website",
+                noResults: "No results found",
+                tryAdjusting: "Try adjusting your search or filters.",
+                types: {
+                    "Private Attorney": "Private Attorney",
+                    "Non-Profit": "Non-Profit",
+                    "Referral Service": "Referral Service"
+                }
+            },
+            pt: {
+                title: "Diretório de Encaminhamento Jurídico de Imigração",
+                subtitle: "Banco de dados de Nova Jersey contendo advogados particulares, ONGs e serviços de referência. Apenas informativo; verifique a disponibilidade e honorários.",
+                searchPlaceholder: "Pesquisar por nome, local ou idiomas (ex. 'Creole')...",
+                allCategories: "Todas as Categorias",
+                privateAttorneys: "Advogados Particulares",
+                nonProfits: "ONGs",
+                referralServices: "Serviços de Referência",
+                showing: "Mostrando",
+                results: "resultados",
+                result: "resultado",
+                copy: "Copiar",
+                email: "E-mail",
+                website: "Site",
+                noResults: "Nenhum resultado encontrado",
+                tryAdjusting: "Tente ajustar sua pesquisa ou filtros.",
+                types: {
+                    "Private Attorney": "Advogado Particular",
+                    "Non-Profit": "ONG",
+                    "Referral Service": "Serviço de Referência"
+                }
+            },
+            es: {
+                title: "Directorio de Referencia Legal de Inmigración",
+                subtitle: "Base de datos de Nueva Jersey con abogados privados, organizaciones sin fines de lucro y servicios de referencia. Solo informativo; verifique disponibilidad.",
+                searchPlaceholder: "Buscar por nombre, ubicación o idiomas...",
+                allCategories: "Todas las Categorías",
+                privateAttorneys: "Abogados Privados",
+                nonProfits: "Sin Fines de Lucro",
+                referralServices: "Servicios de Referencia",
+                showing: "Mostrando",
+                results: "resultados",
+                result: "resultado",
+                copy: "Copiar",
+                email: "Correo",
+                website: "Sitio Web",
+                noResults: "No se encontraron resultados",
+                tryAdjusting: "Intente ajustar su búsqueda o filtros.",
+                types: {
+                    "Private Attorney": "Abogado Privado",
+                    "Non-Profit": "Sin Fines de Lucro",
+                    "Referral Service": "Servicio de Referencia"
+                }
+            },
+            ht: {
+                title: "Anyè Referans Legal Imigrasyon",
+                subtitle: "Baz done espesifik pou New Jersey ki gen avoka prive, òganizasyon san pwofi, ak sèvis referans. Enfòmasyon sèlman; tcheke disponiblite ak frè yo.",
+                searchPlaceholder: "Chèche pa non, kote, oswa lang...",
+                allCategories: "Tout Kategori",
+                privateAttorneys: "Avoka Prive",
+                nonProfits: "San Pwofi",
+                referralServices: "Sèvis Referans",
+                showing: "Montre",
+                results: "rezilta yo",
+                result: "rezilta",
+                copy: "Kopye",
+                email: "Imèl",
+                website: "Sitwèb",
+                noResults: "Pa jwenn okenn rezilta",
+                tryAdjusting: "Eseye ajiste rechèch ou oswa filtè yo.",
+                types: {
+                    "Private Attorney": "Avoka Prive",
+                    "Non-Profit": "San Pwofi",
+                    "Referral Service": "Sèvis Referans"
+                }
+            }
+        };
+
+        // Data from PDF
+        const directoryData = [
+            { id: 1, type: "Private Attorney", name: "Regis Fernandez", org: "", location: "7 Federal Square, Newark, Essex NJ 07102", phone: "973-297-0002", fax: "973-297-0003", languages: "English, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 2, type: "Private Attorney", name: "Robert Frank", org: "Frank & Pollack, LLC", location: "972 Broad Street, Suite 602, Newark, Essex NJ 07102", phone: "973-297-1919", fax: "973-297-1944", languages: "English, Spanish, Portuguese", notes: "No email/website listed", email: "", web: "" },
+            { id: 3, type: "Private Attorney", name: "Alan J. Pollack", org: "Frank & Pollack, LLC", location: "972 Broad Street, Suite 602, Newark, Essex NJ 07102", phone: "973-297-1919", fax: "973-297-1944", languages: "English, Spanish, Portuguese", notes: "No email/website listed", email: "", web: "" },
+            { id: 4, type: "Private Attorney", name: "Carmen V. Carrillo", org: "", location: "24 Commerce St., Suite 1825, Newark, Essex NJ 07102", phone: "973-596-6900", fax: "", languages: "English, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 5, type: "Private Attorney", name: "Mark Parry", org: "", location: "372 Broad Street, Bloomfield NJ 07003", phone: "973-429-2242", fax: "973-429-9174", languages: "English, Russian, Polish, Ukrainian, Hungarian, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 6, type: "Private Attorney", name: "Melinda Basaran", org: "BK Law Firm", location: "1199 Main Ave., Clifton, Passaic NJ 07011", phone: "973-345-8088", fax: "", languages: "English, Turkish, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 7, type: "Private Attorney", name: "Eloisa V. Castillo", org: "", location: "2006 Kennedy Blvd., Suite 201, Union City, Hudson NJ 07087", phone: "201-866-1001", fax: "", languages: "English, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 8, type: "Private Attorney", name: "Michael M. McDonnell", org: "", location: "1139 East Jersey St., Suite 216, Elizabeth, Union NJ 07201", phone: "908-820-0124", fax: "908-469-1249", languages: "English, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 9, type: "Private Attorney", name: "Meaghan Tuohey", org: "The Law Office of Meaghan Tuohey", location: "532 Lafayette Ave., Hawthorne, Passaic NJ 07506", phone: "973-423-5548", fax: "973-720-1490", languages: "English", notes: "No email/website listed", email: "", web: "" },
+            { id: 10, type: "Private Attorney", name: "Anayancy R. Housman", org: "", location: "453 Westminster Avenue, Elizabeth, Union NJ 07208", phone: "908-527-8622", fax: "908-527-0622", languages: "English, Spanish", notes: "NY: 718-442-1111", email: "", web: "" },
+            { id: 11, type: "Private Attorney", name: "Pierre Eloi", org: "", location: "32 North Day Street, Orange NJ 07050", phone: "973-675-2101", fax: "", languages: "French, Creole", notes: "No email/website listed", email: "", web: "" },
+            { id: 12, type: "Private Attorney", name: "Frederic Aurelien", org: "", location: "2053 Woodbridge Avenue, Edison, Middlesex NJ 08817", phone: "888-715-7776", fax: "718-504-4454", languages: "French, Creole", notes: "Alt Phone: 347-623-7314", email: "", web: "" },
+            { id: 13, type: "Private Attorney", name: "Cesar Martin Estela", org: "", location: "24 Commerce Street, Suite 530, Newark, Essex NJ 07102", phone: "973-733-4940", fax: "", languages: "English, Spanish", notes: "Alt Phone: 866-378-3529", email: "", web: "" },
+            { id: 14, type: "Private Attorney", name: "Julie E. Lynwander", org: "", location: "7216 Bergenline Ave., Suite 400, North Bergen, Hudson NJ 07047", phone: "201-295-3008", fax: "", languages: "English, Spanish", notes: "No email/website listed", email: "", web: "" },
+            { id: 15, type: "Private Attorney", name: "Mustafa Cetin", org: "", location: "100 Challenger Rd., 8th Floor, Ridgefield Park, Bergen NJ 07660", phone: "201-957-0909", fax: "", languages: "English, Turkish", notes: "", email: "", web: "www.cetinesq.com" },
+            { id: 16, type: "Private Attorney", name: "Seham Elmalak", org: "", location: "Newark, Essex NJ", phone: "973-370-3014", fax: "", languages: "", notes: "Confirm address", email: "selmalak@elmalaklaw.com", web: "" },
+            { id: 17, type: "Private Attorney", name: "Jessica Chanin", org: "", location: "West Orange, Essex NJ", phone: "973-736-0346", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 18, type: "Private Attorney", name: "Matthew Archambeault", org: "", location: "Haddon Township/Philadelphia", phone: "856-843-8082", fax: "", languages: "", notes: "Alt Phone: 856-843-8027", email: "", web: "" },
+            { id: 19, type: "Private Attorney", name: "Kiomeiry Cespedes", org: "", location: "Trenton, Mercer NJ", phone: "609-241-7111", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 20, type: "Private Attorney", name: "Elsy Segovia", org: "", location: "Ridgefield Park, Bergen NJ", phone: "973-313-5794", fax: "", languages: "", notes: "Confirm address", email: "lawofficeofelsysegovia@gmail.com", web: "" },
+            { id: 21, type: "Private Attorney", name: "Cheryl Lin", org: "", location: "Jersey City, Hudson NJ", phone: "201-565-2437", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 22, type: "Private Attorney", name: "Michelle Alcalde", org: "", location: "Freehold & Red Bank, Monmouth NJ", phone: "732-766-1407", fax: "", languages: "Spanish", notes: "Spanish line: 973-405-1522", email: "m.alcalde@lomacrimmigration.law.com", web: "" },
+            { id: 23, type: "Private Attorney", name: "Susan Roy", org: "", location: "Princeton Junction, Mercer NJ", phone: "609-716-7400", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 24, type: "Private Attorney", name: "Murray Osorio Firm", org: "", location: "Newark, Essex NJ", phone: "862-465-9035", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 25, type: "Private Attorney", name: "Brian O'Neill Firm", org: "", location: "Morristown, Morris NJ", phone: "201-803-2126", fax: "", languages: "Spanish, Russian", notes: "Spanish: 973-978-4355", email: "", web: "" },
+            { id: 26, type: "Private Attorney", name: "Tom Mosley", org: "", location: "Newark, Essex NJ", phone: "973-622-8176", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 27, type: "Private Attorney", name: "Aiello Harris Abate Law Group", org: "", location: "Lyndhurst, Bergen NJ", phone: "551-321-6524", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 28, type: "Private Attorney", name: "Derek A. DeCosmo", org: "", location: "Mount Holly, Burlington NJ", phone: "856-843-4012", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 29, type: "Private Attorney", name: "Edward Shulman", org: "", location: "Elmwood Park, Bergen NJ", phone: "201-381-0088", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 30, type: "Private Attorney", name: "Lisa Kasdan", org: "", location: "Hackensack, Bergen NJ", phone: "201-498-0777", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 31, type: "Private Attorney", name: "Laura Adjangba, P.C.", org: "", location: "Maplewood, Essex NJ", phone: "973-761-4007", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 32, type: "Private Attorney", name: "Elizabeth Trinidad", org: "", location: "Bridgeton, Cumberland NJ", phone: "856-575-0220", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 33, type: "Private Attorney", name: "D'Uva and Miron LLC", org: "", location: "Newark, Essex NJ", phone: "973-643-7750", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 34, type: "Private Attorney", name: "Eric M. Mark", org: "", location: "Newark, Essex NJ", phone: "973-453-2009", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 35, type: "Private Attorney", name: "Flavia Martins", org: "", location: "Newark, Essex NJ", phone: "201-259-6812", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 36, type: "Private Attorney", name: "John Perez", org: "", location: "Newark, Essex NJ", phone: "973-522-1222", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 37, type: "Private Attorney", name: "Sandy M. Morales", org: "", location: "Newark, Essex NJ", phone: "908-477-7887", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 38, type: "Private Attorney", name: "Ingrid Echeverria", org: "", location: "West New York, Hudson NJ", phone: "201-295-8999", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 39, type: "Private Attorney", name: "Rafael Figueroa", org: "", location: "Hoboken, Hudson NJ", phone: "201-861-0500", fax: "", languages: "", notes: "WhatsApp: 201-552-0453", email: "", web: "" },
+            { id: 40, type: "Private Attorney", name: "King English", org: "", location: "Princeton, Mercer NJ", phone: "732-780-3016", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 41, type: "Private Attorney", name: "Jason Scott Camilo", org: "", location: "New Brunswick, Middlesex NJ", phone: "732-640-0606", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 42, type: "Private Attorney", name: "Oscar Barbosa", org: "", location: "New Brunswick, Middlesex NJ", phone: "800-919-9280", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 43, type: "Private Attorney", name: "Ana Raquel Reis", org: "", location: "West Long Branch, Monmouth NJ", phone: "732-982-7573", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 44, type: "Private Attorney", name: "Bastarrika, Soto, Gonzalez", org: "", location: "Woodland Park, Passaic NJ", phone: "973-370-0997", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 45, type: "Private Attorney", name: "Carla Prosper", org: "", location: "Clifton, Passaic NJ", phone: "973-339-9003", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 46, type: "Private Attorney", name: "Sameer Kumar", org: "", location: "Bridgewater, Somerset NJ", phone: "800-674-3506", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 47, type: "Private Attorney", name: "Sodette K-M Plunkett, Esq.", org: "", location: "Elizabeth, Union NJ", phone: "908-629-1120", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 48, type: "Private Attorney", name: "John P. Leschak", org: "", location: "Freehold, Monmouth NJ", phone: "732-333-0806", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 49, type: "Private Attorney", name: "Franklin S. Montero", org: "", location: "Clifton, Passaic NJ", phone: "973-869-5556", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 50, type: "Private Attorney", name: "George F. Mullen", org: "", location: "Somerville, Somerset NJ", phone: "908-725-7022", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 51, type: "Private Attorney", name: "The Diaz Law Firm LLC", org: "", location: "Elizabeth, Union NJ", phone: "908-527-0700", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 52, type: "Private Attorney", name: "Joseph I. Elias", org: "", location: "Summit, Union NJ", phone: "908-376-6633", fax: "", languages: "", notes: "Confirm address", email: "", web: "" },
+            { id: 53, type: "Private Attorney", name: "Bramnick, Grabas & Arnold", org: "", location: "Various locations NJ", phone: "866-845-5571", fax: "", languages: "", notes: "", email: "", web: "" },
+
+            // Non-Profits
+            { id: 54, type: "Non-Profit", name: "American Friends Service Committee (AFSC)", org: "Immigrant Rights Program", location: "89 Market Street, 6th Floor, Newark, Essex NJ 07102", phone: "973-643-1924", fax: "973-643-8924", languages: "English, Spanish, French", notes: "Detained cases: 973-474-9861", email: "", web: "www.afsc.org" },
+            { id: 55, type: "Non-Profit", name: "Catholic Charities Archdiocese Newark", org: "Catholic Charities", location: "976 Broad Street, Newark, Essex NJ 07102", phone: "973-733-3516", fax: "973-733-9631", languages: "Spanish, French, Haitian Creole", notes: "", email: "immigration@ccannj.org", web: "www.ccannj.org" },
+            { id: 56, type: "Non-Profit", name: "Kids In Need of Defense (KIND)", org: "KIND", location: "50 Park Place, Suite 1401, Newark, Essex NJ 07102", phone: "862-304-5680", fax: "862-367-8112", languages: "", notes: "", email: "infonewark@supportkind.org", web: "www.supportkind.org" },
+            { id: 57, type: "Non-Profit", name: "AMFIS", org: "AMFIS", location: "1177 Clinton Avenue, Suite 100, Irvington, Essex NJ 07111", phone: "973-264-1111", fax: "973-264-1183", languages: "", notes: "", email: "amfisinfo@gmail.com", web: "www.amfis.org" },
+            { id: 58, type: "Non-Profit", name: "Legal Services of New Jersey", org: "", location: "P.O. Box 1357, Edison, Middlesex NJ 08818", phone: "732-572-9100 ext. 8782", fax: "732-777-7070", languages: "Interpreters available", notes: "", email: "", web: "www.lsnj.org" },
+            { id: 59, type: "Non-Profit", name: "HIAS (New York)", org: "HIAS", location: "411 Fifth Avenue, Suite 1006, New York NY 10016", phone: "212-613-1341", fax: "", languages: "Spanish, Russian", notes: "", email: "", web: "www.hias.org" },
+            { id: 60, type: "Non-Profit", name: "Camden Center for Law", org: "", location: "126 N. Broadway, Camden, Camden NJ 08102", phone: "856-583-2950", fax: "856-583-2955", languages: "Spanish-speaking staff", notes: "", email: "info@cclsj.org", web: "www.cclsj.org" },
+            { id: 61, type: "Non-Profit", name: "Equal Access Legal Services", org: "", location: "402 Bethlehem Pike, Glenside PA 19038", phone: "267-888-6703", fax: "", languages: "", notes: "", email: "mfc@equalaccesslegal.org", web: "www.equalaccesslegal.org" },
+
+            // Referral Services
+            { id: 62, type: "Referral Service", name: "NJ Consortium for Immigrant Children", org: "NJCIC", location: "Statewide NJ", phone: "201-305-9217", fax: "", languages: "Spanish, Portuguese", notes: "", email: "uacscreening@njcic.org", web: "www.njcic.org" },
+            { id: 63, type: "Referral Service", name: "Human Rights First", org: "", location: "75 Broad Street, 31st Floor, New York NY 10004", phone: "917-320-9601", fax: "", languages: "Spanish, French, Arabic", notes: "Confirm address", email: "", web: "www.humanrightsfirst.org" },
+            { id: 64, type: "Referral Service", name: "ABA Detention and LOP", org: "ABA Commission on Immigration", location: "Address not provided", phone: "", fax: "", languages: "", notes: "Confirm address", email: "immcenter@americanbar.org", web: "americanbar.org" }
+        ];
+
+        // Derived stats
+        const stats = {
+            total: directoryData.length,
+            private: directoryData.filter(d => d.type === "Private Attorney").length,
+            nonProfit: directoryData.filter(d => d.type === "Non-Profit").length,
+            referral: directoryData.filter(d => d.type === "Referral Service").length
+        };
+
+        // Utility: Copy to Clipboard
+        window.copyToClipboard = (text) => {
+            navigator.clipboard.writeText(text);
+            // Simple visual cue could go here
+        };
+
+        // UI Event Handlers
+        window.updateSearch = (val) => { state.searchTerm = val; render(); };
+        window.updateFilter = (val) => { state.filterType = val; render(); };
+        window.updateLang = (val) => { state.lang = val; render(); };
+
+        // Helper: Format card colors based on type
+        const getTypeColor = (type) => {
+            switch(type) {
+                case 'Private Attorney': return 'bg-blue-100 text-blue-800 border-blue-200';
+                case 'Non-Profit': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                case 'Referral Service': return 'bg-purple-100 text-purple-800 border-purple-200';
+                default: return 'bg-gray-100 text-gray-800 border-gray-200';
+            }
+        };
+
+        // Main Render Function
+        function render() {
+            const t = dict[state.lang];
+            const app = document.getElementById('app');
+
+            // Filtering Data
+            const filteredData = directoryData.filter(item => {
+                const searchLower = state.searchTerm.toLowerCase();
+                const matchesSearch = 
+                    item.name.toLowerCase().includes(searchLower) ||
+                    item.org.toLowerCase().includes(searchLower) ||
+                    item.location.toLowerCase().includes(searchLower) ||
+                    item.languages.toLowerCase().includes(searchLower);
+                
+                const matchesType = state.filterType === 'All' || item.type === state.filterType;
+                return matchesSearch && matchesType;
+            });
+
+            // Card HTML Builder
+            const cardsHTML = filteredData.map(item => `
+                <div class="bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+                    <div class="p-5 border-b border-slate-100 flex-1">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${getTypeColor(item.type)}">
+                                ${t.types[item.type]}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 leading-tight mb-1">${item.name}</h3>
+                        ${item.org ? `<p class="text-sm text-slate-600 font-medium mb-3 flex items-center gap-1.5"><i class="fa-solid fa-building w-4"></i> ${item.org}</p>` : ''}
+                        
+                        <div class="space-y-2 mt-4 text-sm text-slate-600">
+                            ${item.location ? `
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid fa-map-pin text-slate-400 mt-0.5"></i>
+                                    <span>${item.location}</span>
+                                </div>
+                            ` : ''}
+                            ${item.languages ? `
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid fa-globe text-slate-400 mt-0.5"></i>
+                                    <span class="font-medium text-slate-800">${item.languages}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-50 p-4 border-t border-slate-100 flex flex-col gap-2 text-sm">
+                        ${item.phone ? `
+                            <button onclick="copyToClipboard('${item.phone}')" class="flex items-center justify-between w-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 px-3 py-2 rounded-lg transition-colors group" title="Click to copy">
+                                <div class="flex items-center gap-2 font-medium text-slate-700 group-hover:text-blue-700">
+                                    <i class="fa-solid fa-phone"></i> ${item.phone}
+                                </div>
+                                <span class="text-xs text-slate-400 group-hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">${t.copy}</span>
+                            </button>
+                        ` : ''}
+                        
+                        <div class="flex flex-wrap gap-2 mt-1">
+                            ${item.email ? `
+                                <a href="mailto:${item.email.trim()}" class="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-1 rounded">
+                                    <i class="fa-solid fa-envelope"></i> ${t.email}
+                                </a>
+                            ` : ''}
+                            ${item.web ? `
+                                <a href="https://${item.web.replace('https://', '').replace('http://', '')}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-1 rounded">
+                                    <i class="fa-solid fa-globe"></i> ${t.website}
+                                </a>
+                            ` : ''}
+                        </div>
+
+                        ${item.notes ? `
+                            <div class="mt-2 flex items-start gap-1.5 text-xs text-slate-500 bg-slate-100 p-2 rounded">
+                                <i class="fa-solid fa-circle-info mt-0.5"></i>
+                                <span>${item.notes}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            // Empty State
+            const emptyHTML = filteredData.length === 0 ? `
+                <div class="col-span-full py-12 text-center bg-white rounded-xl border border-slate-200 border-dashed">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-magnifying-glass text-2xl text-slate-400"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-slate-900 mb-1">${t.noResults}</h3>
+                    <p class="text-slate-500">${t.tryAdjusting}</p>
+                </div>
+            ` : '';
+
+            // Entire Page Build
+            app.innerHTML = `
+                <!-- Header -->
+                <header class="bg-slate-900 text-white py-8 px-6 shadow-md">
+                    <div class="max-w-6xl mx-auto relative">
+                        <!-- Language Switcher -->
+                        <div class="absolute top-0 right-0 flex gap-2">
+                            <button onclick="updateLang('en')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'en' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">EN</button>
+                            <button onclick="updateLang('pt')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'pt' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">PT</button>
+                            <button onclick="updateLang('es')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'es' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">ES</button>
+                            <button onclick="updateLang('ht')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'ht' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">HT</button>
+                        </div>
+
+                        <h1 class="text-3xl md:text-4xl font-bold mb-2 pr-40 tracking-tight">${t.title}</h1>
+                        <p class="text-slate-300 max-w-2xl text-sm md:text-base">${t.subtitle}</p>
+                    </div>
+                </header>
+
+                <main class="max-w-6xl mx-auto px-6 py-8">
+                    <!-- Controls -->
+                    <div class="flex flex-col md:flex-row gap-4 mb-8 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                        <div class="flex-1 relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input 
+                                type="text" 
+                                placeholder="${t.searchPlaceholder}"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
+                                value="${state.searchTerm}"
+                                oninput="updateSearch(this.value)"
+                            />
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-filter text-slate-400 ml-2"></i>
+                            <select 
+                                class="py-3 px-4 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                                onchange="updateFilter(this.value)"
+                            >
+                                <option value="All" ${state.filterType === 'All' ? 'selected' : ''}>${t.allCategories} (${stats.total})</option>
+                                <option value="Private Attorney" ${state.filterType === 'Private Attorney' ? 'selected' : ''}>${t.privateAttorneys} (${stats.private})</option>
+                                <option value="Non-Profit" ${state.filterType === 'Non-Profit' ? 'selected' : ''}>${t.nonProfits} (${stats.nonProfit})</option>
+                                <option value="Referral Service" ${state.filterType === 'Referral Service' ? 'selected' : ''}>${t.referralServices} (${stats.referral})</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Results Info -->
+                    <div class="mb-6 flex justify-between items-center text-sm text-slate-500 font-medium">
+                        <p>${t.showing} ${filteredData.length} ${filteredData.length === 1 ? t.result : t.results}</p>
+                    </div>
+
+                    <!-- Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${cardsHTML}
+                        ${emptyHTML}
+                    </div>
+                </main>
+            `;
+        }
+
+        // Initial Render
+        render();
+    </script>
+</body>
+</html>
