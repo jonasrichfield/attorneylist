@@ -110,8 +110,44 @@
                     "Non-Profit": "San Pwofi",
                     "Referral Service": "Sèvis Referans"
                 }
+            },
+            fr: {
+                "title": "Annuaire des services juridiques en immigration",
+                "subtitle": "Annuaire du New Jersey regroupant des avocats privés, des organismes à but non lucratif et des services d’orientation juridique. À titre informatif : vérifiez les disponibilités et les tarifs.",
+                "searchPlaceholder": "Rechercher par nom, lieu ou langue…",
+                "allCategories": "Toutes les catégories",
+                "privateAttorneys": "Avocats privés",
+                "nonProfits": "Organismes à but non lucratif",
+                "referralServices": "Services d’orientation",
+                "showing": "Affichage de",
+                "results": "résultats",
+                "result": "résultat",
+                "copy": "Copier",
+                "email": "Courriel",
+                "website": "Site web",
+                "noResults": "Aucun résultat",
+                "tryAdjusting": "Essayez de modifier votre recherche ou vos filtres.",
+                "types": {
+                    "Private Attorney": "Avocat privé",
+                    "Non-Profit": "Organisme à but non lucratif",
+                    "Referral Service": "Service d’orientation"
+                }
             }
         };
+
+        const languageKey = 'attorneylist-language';
+        const supportsLanguage = (value) => Object.prototype.hasOwnProperty.call(dict, value);
+        function preferredLanguage() {
+            try {
+                const saved = localStorage.getItem(languageKey);
+                if (saved && supportsLanguage(saved)) return saved;
+            } catch {}
+            for (const preference of [...(navigator.languages || []), navigator.language]) {
+                const language = String(preference || '').toLowerCase().split(/[-_]/)[0];
+                if (supportsLanguage(language)) return language;
+            }
+            return 'en';
+        }
 
         // Data from PDF
         const directoryData = [
@@ -202,7 +238,12 @@
         // UI Event Handlers
         window.updateSearch = (val) => { state.searchTerm = val; render(); };
         window.updateFilter = (val) => { state.filterType = val; render(); };
-        window.updateLang = (val) => { state.lang = val; render(); };
+        window.updateLang = (val) => {
+            if (!supportsLanguage(val)) return;
+            state.lang = val;
+            try { localStorage.setItem(languageKey, val); } catch {}
+            render();
+        };
 
         // Helper: Format card colors based on type
         const getTypeColor = (type) => {
@@ -217,6 +258,8 @@
         // Main Render Function
         function render() {
             const t = dict[state.lang];
+            document.documentElement.lang = state.lang;
+            document.title = t.title;
             const app = document.getElementById('app');
 
             // Filtering Data
@@ -262,7 +305,7 @@
                     
                     <div class="bg-slate-50 p-4 border-t border-slate-100 flex flex-col gap-2 text-sm">
                         ${item.phone ? `
-                            <button onclick="copyToClipboard('${item.phone}')" class="flex items-center justify-between w-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 px-3 py-2 rounded-lg transition-colors group" title="Click to copy">
+                            <button onclick="copyToClipboard('${item.phone}')" class="flex items-center justify-between w-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 px-3 py-2 rounded-lg transition-colors group" title="${t.copy}">
                                 <div class="flex items-center gap-2 font-medium text-slate-700 group-hover:text-blue-700">
                                     <i class="fa-solid fa-phone"></i> ${item.phone}
                                 </div>
@@ -310,14 +353,15 @@
                 <header class="bg-slate-900 text-white py-8 px-6 shadow-md">
                     <div class="max-w-6xl mx-auto relative">
                         <!-- Language Switcher -->
-                        <div class="absolute top-0 right-0 flex gap-2">
-                            <button onclick="updateLang('en')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'en' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">EN</button>
-                            <button onclick="updateLang('pt')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'pt' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">PT</button>
-                            <button onclick="updateLang('es')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'es' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">ES</button>
-                            <button onclick="updateLang('ht')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'ht' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">HT</button>
+                        <div class="flex flex-wrap gap-2 mb-4 sm:justify-end">
+                            <button type="button" lang="en" aria-label="English" aria-pressed="${state.lang === 'en'}" onclick="updateLang('en')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'en' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">EN</button>
+                            <button type="button" lang="pt" aria-label="Português" aria-pressed="${state.lang === 'pt'}" onclick="updateLang('pt')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'pt' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">PT</button>
+                            <button type="button" lang="es" aria-label="Español" aria-pressed="${state.lang === 'es'}" onclick="updateLang('es')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'es' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">ES</button>
+                            <button type="button" lang="ht" aria-label="Kreyòl ayisyen" aria-pressed="${state.lang === 'ht'}" onclick="updateLang('ht')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'ht' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">HT</button>
+                            <button type="button" lang="fr" aria-label="Français" aria-pressed="${state.lang === 'fr'}" onclick="updateLang('fr')" class="px-3 py-1 text-xs font-semibold rounded ${state.lang === 'fr' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">FR</button>
                         </div>
 
-                        <h1 class="text-3xl md:text-4xl font-bold mb-2 pr-40 tracking-tight">${t.title}</h1>
+                        <h1 class="text-3xl md:text-4xl font-bold mb-2 tracking-tight">${t.title}</h1>
                         <p class="text-slate-300 max-w-2xl text-sm md:text-base">${t.subtitle}</p>
                     </div>
                 </header>
@@ -365,6 +409,7 @@
         }
 
         // Initial Render
+        state.lang = preferredLanguage();
         render();
     </script>
 </body>
